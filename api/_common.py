@@ -11,7 +11,6 @@ Shared foundational utilities across all Vercel Python serverless endpoints:
 """
 
 import os
-import html
 import json
 import re
 import time
@@ -210,7 +209,6 @@ def fetch_upstream(url: str, headers: Optional[dict] = None, timeout: int = 10, 
 # ── Upstash Redis Client with Local Fallback ──────────────────────────────────
 _LOCAL_STORE_PATH = os.path.join(tempfile.gettempdir(), "unimib_kv_store.json")
 _LOCAL_LOCK = threading.Lock()
-_LOCAL_MEM_STORE: Dict[str, Any] = {}
 
 def _load_env_files() -> None:
     """Carica variabili d'ambiente da .env o .env.local se presenti nella root."""
@@ -251,14 +249,22 @@ def get_redis_creds() -> Tuple[str, str]:
     return url, token
 
 def _local_kv_load() -> dict:
-    if not os.path.exists(_LOCAL_STORE_PATH):
-        _LOCAL_MEM_STORE.clear()
-    return _LOCAL_MEM_STORE
+    if os.path.exists(_LOCAL_STORE_PATH):
+        try:
+            with open(_LOCAL_STORE_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            pass
+    return {}
 
 def _local_kv_save(store: dict) -> None:
+    tmp_path = _LOCAL_STORE_PATH + f".{secrets.token_hex(4)}.tmp"
     try:
-        with open(_LOCAL_STORE_PATH, "w", encoding="utf-8") as f:
-            f.write("{}")
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(store, f, ensure_ascii=False)
+        os.replace(tmp_path, _LOCAL_STORE_PATH)
     except Exception:
         pass
 
@@ -379,18 +385,7 @@ class BaseApiHandler(BaseHTTPRequestHandler):
     """Base handler implementing OWASP secure headers, CORS, and response helpers."""
 
     def send_json(self, status: int, payload: Any, cache_control: Optional[str] = None, allow_origin: Optional[str] = "*"):
-        def _escape_obj(val: Any) -> Any:
-            if isinstance(val, str):
-                return html.escape(val, quote=False)
-            if isinstance(val, dict):
-                return {str(k): _escape_obj(v) for k, v in val.items()}
-            if isinstance(val, list):
-                return [_escape_obj(item) for item in val]
-            return val
-
-        raw_json = json.dumps(_escape_obj(payload), ensure_ascii=False)
-        safe_json = raw_json.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
-        data = safe_json.encode('utf-8')
+        data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         if allow_origin:

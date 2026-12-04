@@ -20,11 +20,10 @@ const ASSETS = [
 
 function trimCache(cacheName, maxItems) {
   caches.open(cacheName).then((cache) => {
-    return cache.keys().then((keys) => {
+    cache.keys().then((keys) => {
       if (keys.length > maxItems) {
-        return cache.delete(keys[0]).then(() => trimCache(cacheName, maxItems));
+        cache.delete(keys[0]).then(() => trimCache(cacheName, maxItems));
       }
-      return undefined;
     });
   }).catch(() => {});
 }
@@ -73,7 +72,7 @@ self.addEventListener('fetch', (event) => {
         try {
           const networkResponse = await fetch(event.request);
           if (networkResponse && networkResponse.status === 200) {
-            void fontCache.put(event.request, networkResponse.clone());
+            fontCache.put(event.request, networkResponse.clone());
           }
           return networkResponse;
         } catch (err) {
@@ -100,8 +99,8 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok && response.status === 200) {
             const resClone = response.clone();
-            void caches.open(CACHE_NAME).then((cache) => {
-              void cache.put(event.request, resClone);
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, resClone);
               trimCache(CACHE_NAME, MAX_API_ENTRIES);
             });
           }
@@ -121,7 +120,7 @@ self.addEventListener('fetch', (event) => {
       const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
-            void cache.put(event.request, networkResponse.clone());
+            cache.put(event.request, networkResponse.clone());
           }
           return networkResponse;
         })

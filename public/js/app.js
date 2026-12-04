@@ -148,7 +148,7 @@ function extractBuildingCode(roomString) {
   if (!roomString || typeof roomString !== 'string') return null;
   const m = roomString.match(/\bU0*(\d{1,2})\b/i);
   if (m) {
-    const num = Number.parseInt(m[1], 10);
+    const num = parseInt(m[1], 10);
     return `U${num}`;
   }
   return null;
@@ -532,7 +532,7 @@ function initApp() {
   setupEventListeners();
   updateRoomsDateDisplay();
   registerServiceWorker();
-  void syncGroupCloud();
+  syncGroupCloud();
 
   state.currentMonday = formatFormattedDate(getMonday(new Date()));
   state.config = loadConfig();
@@ -545,7 +545,7 @@ function initApp() {
   const tabParam = urlParams.get('tab');
 
   if (shared) {
-    void enterPreview(shared);
+    enterPreview(shared);
   } else if (friendParam) {
     if (state.config) {
       applyConfig();
@@ -554,14 +554,14 @@ function initApp() {
       // doesn't get stuck in an infinite loading state.
       showWelcome();
     }
-    void handleFriendShareUrl(friendParam);
+    handleFriendShareUrl(friendParam);
   } else if (groupParam) {
     if (state.config) {
       applyConfig();
     } else {
       showWelcome();
     }
-    void handleSharedGroupUrl(groupParam);
+    handleSharedGroupUrl(groupParam);
   } else if (teacherParam) {
     if (state.config) {
       applyConfig();
@@ -569,7 +569,7 @@ function initApp() {
       showWelcome();
     }
     switchTab('teachers');
-    void handleTeacherParam(teacherParam);
+    handleTeacherParam(teacherParam);
   } else if (tabParam === 'docenti' || tabParam === 'teachers') {
     if (state.config) {
       applyConfig();
@@ -579,7 +579,7 @@ function initApp() {
     switchTab('teachers');
   } else if (state.config) {
     applyConfig();
-    void loadCalendar(state.currentMonday);
+    loadCalendar(state.currentMonday);
   } else {
     const guestChosen = localStorage.getItem('unimib_guest_chosen');
     if (!profileState.id && !guestChosen) {
@@ -587,7 +587,7 @@ function initApp() {
       openOnboardingModal();
     } else {
       showWelcome();
-      void openSetup();
+      openSetup();
     }
   }
 }
@@ -652,7 +652,7 @@ function setupEventListeners() {
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          void handleLoginProfile();
+          handleLoginProfile();
         }
       });
     }
@@ -707,11 +707,11 @@ function setupEventListeners() {
 
   // Enter key support for modal inputs
   const createGrpInp = document.getElementById('createGroupNameInput');
-  if (createGrpInp) createGrpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') void confirmCreateGroup(); });
+  if (createGrpInp) createGrpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmCreateGroup(); });
   const renameGrpInp = document.getElementById('renameGroupNameInput');
-  if (renameGrpInp) renameGrpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') void confirmRenameGroup(); });
+  if (renameGrpInp) renameGrpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmRenameGroup(); });
   const joinGrpInp = document.getElementById('joinGroupCodeInput');
-  if (joinGrpInp) joinGrpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') void confirmJoinGroup(); });
+  if (joinGrpInp) joinGrpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmJoinGroup(); });
 
   // Friends / shared calendar buttons
   document.getElementById('btnAddFriend').addEventListener('click', openAddFriendModal);
@@ -738,7 +738,7 @@ function setupEventListeners() {
         if (confBtn && !confBtn.disabled) {
           confirmAddFriendByCode();
         } else {
-          void lookupFriendByCode();
+          lookupFriendByCode();
         }
       }
     });
@@ -747,7 +747,7 @@ function setupEventListeners() {
   document.getElementById('btnFriendsNextWeek').addEventListener('click', () => changeFriendsWeek(7));
   document.getElementById('btnFriendsToday').addEventListener('click', () => {
     friendsState.currentMonday = formatFormattedDate(getMonday(new Date()));
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
   });
   // Toggle: include myself in group view
   const btnToggleMyself = document.getElementById('btnToggleMyself');
@@ -833,18 +833,18 @@ function setupEventListeners() {
     } else {
       state.selectedDayDate = formatFormattedDate(today);
     }
-    void loadCalendar(state.currentMonday);
+    loadCalendar(state.currentMonday);
   });
 
   const btnRefresh = document.getElementById('btnRefresh');
   if (btnRefresh) {
     btnRefresh.addEventListener('click', () => {
       if (state.activeTab === 'timetable') {
-        void loadCalendar(state.currentMonday, true);
+        loadCalendar(state.currentMonday, true);
       } else if (state.activeTab === 'rooms') {
-        void loadRoomsOccupancy(true);
+        loadRoomsOccupancy(true);
       } else if (state.activeTab === 'exams') {
-        void loadExams(true);
+        loadExams(true);
       }
     });
   }
@@ -1058,11 +1058,11 @@ function setupEventListeners() {
     weekDatePicker.addEventListener('change', (e) => {
       if (!e.target.value) return;
       const selected = new Date(e.target.value);
-      if (Number.isNaN(selected.getTime())) return;
+      if (isNaN(selected.getTime())) return;
       const targetMonday = getMonday(selected);
       state.currentMonday = formatFormattedDate(targetMonday);
       state.selectedDayDate = formatFormattedDate(selected);
-      void loadCalendar(state.currentMonday);
+      loadCalendar(state.currentMonday);
       showToast(`Saltato al ${formatDateItalianLong(selected)}`);
     });
   }
@@ -1080,14 +1080,14 @@ function setupEventListeners() {
     roomsState.selectedBuilding = e.target.value;
     localStorage.setItem('unimib_rooms_building', roomsState.selectedBuilding);
     updateRoomsBuildingMapLink();
-    void loadRoomsOccupancy();
+    loadRoomsOccupancy();
   });
 
   document.getElementById('roomsDateInput').addEventListener('change', (e) => {
     if (e.target.value) {
       roomsState.selectedDate = e.target.value;
       updateRoomsDateDisplay();
-      void loadRoomsOccupancy();
+      loadRoomsOccupancy();
     }
   });
 
@@ -1200,7 +1200,7 @@ function setupEventListeners() {
       document.querySelectorAll('#roomsTimeBar .filter-pill').forEach(p => p.classList.remove('active'));
       pill.classList.add('active');
       roomsState.selectedTime = pill.getAttribute('data-time') || 'now';
-      void loadRoomsOccupancy();
+      loadRoomsOccupancy();
     });
   });
 
@@ -1237,7 +1237,7 @@ function setupEventListeners() {
         customRange.style.display = 'flex';
       } else {
         customRange.style.display = 'none';
-        void loadExams();
+        loadExams();
       }
     });
   });
@@ -1303,7 +1303,7 @@ function setupEventListeners() {
         return;
       }
     }
-    void loadExams();
+    loadExams();
   });
 
   // Exams Search & Autocomplete
@@ -1432,11 +1432,11 @@ function setupEventListeners() {
 
   document.getElementById('examYearFilter').addEventListener('change', (e) => {
     examsState.yearFilter = e.target.value;
-    void loadExams();
+    loadExams();
   });
 
   document.getElementById('btnRefreshExams').addEventListener('click', () => {
-    void loadExams(true);
+    loadExams(true);
   });
 
   // Close modals when clicking on background overlay
@@ -1532,7 +1532,7 @@ function setupEventListeners() {
   const btnOpenExtSetup = document.getElementById('btnOpenAddExternalFromSetup');
   if (btnOpenExtSetup) {
     btnOpenExtSetup.addEventListener('click', () => {
-      void openAddExternalCourseModal();
+      openAddExternalCourseModal();
     });
   }
   const btnCloseExt = document.getElementById('btnCloseAddExternalCourse');
@@ -1736,7 +1736,7 @@ async function enterPreview(shared) {
   document.getElementById('previewBanner').classList.add('active');
 
   applyConfig();
-  void loadCalendar(state.currentMonday);
+  loadCalendar(state.currentMonday);
 }
 
 function endPreview() {
@@ -1761,12 +1761,12 @@ function exitPreview() {
 
   if (state.config) {
     applyConfig();
-    void loadCalendar(state.currentMonday);
+    loadCalendar(state.currentMonday);
   } else {
     document.getElementById('headerSubtitle').textContent = 'Seleziona il tuo corso';
     document.getElementById('daysTabBar').innerHTML = '';
     showWelcome();
-    void openSetup();
+    openSetup();
   }
 }
 
@@ -2428,7 +2428,7 @@ async function saveSetup() {
       profileState.lastSync     = Date.now();
       profileState._pin         = setup._pendingProfile.pin;
       saveProfileLocally();
-      void syncGroupCloud();
+      syncGroupCloud();
 
       state.config = newConfig;
       saveConfig(state.config);
@@ -2445,7 +2445,7 @@ async function saveSetup() {
         setFilter('target');
       }
 
-      void loadCalendar(state.currentMonday);
+      loadCalendar(state.currentMonday);
       showToast(`Profilo creato con successo! Codice calendario: ${data.share_code}`, 5000);
       return;
     } catch (err) {
@@ -2470,7 +2470,7 @@ async function saveSetup() {
   applyConfig();
   state.calendarData = null;
   state.selectedDayDate = 'all';
-  void loadCalendar(state.currentMonday);
+  loadCalendar(state.currentMonday);
 }
 
 function fillSelect(select, options, placeholder) {
@@ -2564,14 +2564,14 @@ function removeExternalCourse(code) {
   saveConfig(state.config);
   clearCalendarCache();
   applyConfig();
-  void loadCalendar(state.currentMonday);
+  loadCalendar(state.currentMonday);
   showToast(`Rimosso: ${removed ? removed.label : code}`);
 }
 
 async function openAddExternalCourseModal() {
   if (!state.config) {
     showToast('Configura prima il tuo corso principale.');
-    void openSetup();
+    openSetup();
     return;
   }
   openModal('addExternalCourseModal');
@@ -2828,7 +2828,7 @@ function confirmAddExternalCourse() {
   clearCalendarCache();
   closeAddExternalCourseModal();
   applyConfig();
-  void loadCalendar(state.currentMonday);
+  loadCalendar(state.currentMonday);
   showToast(`Aggiunto: ${label} (${corsoLabel})!`);
 }
 
@@ -2856,7 +2856,7 @@ function changeWeek(dayOffset) {
   const monday = getMonday(dt);
   state.currentMonday = formatFormattedDate(monday);
   state.selectedDayDate = 'all';
-  void loadCalendar(state.currentMonday);
+  loadCalendar(state.currentMonday);
 }
 
 let sessionDismissedBanners = new Set();
@@ -3391,7 +3391,7 @@ function calendarUrl(mondayDateStr, forceRefresh) {
 
 async function loadCalendar(mondayDateStr, forceRefresh = false) {
   if (!state.config) {
-    void openSetup();
+    openSetup();
     return;
   }
 
@@ -3635,7 +3635,7 @@ function setupPullToRefresh() {
     const diff = changedTouch ? changedTouch.clientY - startY : 0;
     if (diff > 75 && window.scrollY === 0 && state.activeTab === 'timetable') {
       textEl.textContent = 'Ricarico orario da UNIMIB…';
-      void loadCalendar(state.currentMonday, true);
+      loadCalendar(state.currentMonday, true);
     }
     setTimeout(() => {
       indicator.style.display = 'none';
@@ -4101,7 +4101,7 @@ function parseAnyDate(d) {
 
 function formatDateItalianLong(d) {
   const dt = parseAnyDate(d);
-  if (!dt || Number.isNaN(dt.getTime())) return String(d || '');
+  if (!dt || isNaN(dt.getTime())) return String(d || '');
   const dayName = DAYS_NAMES_IT[dt.getDay()];
   const mName = MONTHS_NAMES_IT[dt.getMonth()];
   return `${dayName} ${dt.getDate()} ${mName} ${dt.getFullYear()}`;
@@ -4109,7 +4109,7 @@ function formatDateItalianLong(d) {
 
 function formatDateItalianShort(d) {
   const dt = parseAnyDate(d);
-  if (!dt || Number.isNaN(dt.getTime())) return String(d || '');
+  if (!dt || isNaN(dt.getTime())) return String(d || '');
   const day = String(dt.getDate()).padStart(2, '0');
   const month = String(dt.getMonth() + 1).padStart(2, '0');
   return `${day}/${month}/${dt.getFullYear()}`;
@@ -4157,13 +4157,13 @@ function switchTab(tabId) {
     document.getElementById('headerSubtitle').textContent = teachersState.selectedTeacher
       ? `Prof. ${teachersState.selectedTeacher.name}`
       : 'Calendario docenti';
-    void initTeachersView();
+    initTeachersView();
   } else if (tabId === 'rooms') {
     document.getElementById('headerSubtitle').textContent = 'Occupazione aule in tempo reale';
     if (!roomsState.buildings.length) {
-      void loadRoomsBuildings();
+      loadRoomsBuildings();
     } else if (!roomsState.data) {
-      void loadRoomsOccupancy();
+      loadRoomsOccupancy();
     }
   } else if (tabId === 'exams') {
     document.getElementById('headerSubtitle').textContent = 'Calendario appelli d\'esame';
@@ -4171,7 +4171,7 @@ function switchTab(tabId) {
   } else if (tabId === 'friends') {
     document.getElementById('headerSubtitle').textContent = 'Calendario condiviso amici';
     renderFriendChips();
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
   }
 }
 
@@ -4208,7 +4208,7 @@ async function initTeachersView() {
   }
 
   if (teachersState.selectedTeacher) {
-    void loadTeacherCalendar();
+    loadTeacherCalendar();
   } else {
     // Show empty state
     const emptyState = document.getElementById('teachersEmptyState');
@@ -4272,7 +4272,7 @@ function renderTeacherAutocomplete(query = '') {
     if (teachersState.selectedYear) {
       container.innerHTML = '<div class="autocomplete-empty">Caricamento elenco docenti in corso...</div>';
       container.style.display = 'block';
-      void loadTeachersList();
+      loadTeachersList();
     } else {
       container.style.display = 'none';
     }
@@ -4466,7 +4466,7 @@ function selectTeacher(teacher, autoFetch = true) {
   renderFavoriteTeachersBar();
 
   if (autoFetch) {
-    void loadTeacherCalendar();
+    loadTeacherCalendar();
   }
 }
 
@@ -4689,7 +4689,7 @@ function changeTeacherWeek(dayOffset) {
   const monday = getMonday(dt);
   teachersState.currentMonday = formatFormattedDate(monday);
   teachersState.selectedDayDate = 'all';
-  void loadTeacherCalendar();
+  loadTeacherCalendar();
 }
 
 function renderTeacherCalendar() {
@@ -5005,9 +5005,9 @@ function setupTeachersEventListeners() {
     yearSelect.addEventListener('change', () => {
       teachersState.selectedYear = yearSelect.value;
       teachersState.allTeachers = [];
-      void loadTeachersList(true);
+      loadTeachersList(true);
       if (teachersState.selectedTeacher) {
-        void loadTeacherCalendar(true);
+        loadTeacherCalendar(true);
       }
     });
   }
@@ -5090,7 +5090,7 @@ function setupTeachersEventListeners() {
   const btnShare = document.getElementById('btnShareTeacherLink');
   if (btnShare) {
     btnShare.addEventListener('click', () => {
-      void shareTeacherCalendar(teachersState.selectedTeacher);
+      shareTeacherCalendar(teachersState.selectedTeacher);
     });
   }
 
@@ -5114,7 +5114,7 @@ function setupTeachersEventListeners() {
       btnViewAll.classList.remove('active');
       if (weekNav) weekNav.style.display = 'flex';
       if (daysBar) daysBar.style.display = 'flex';
-      void loadTeacherCalendar();
+      loadTeacherCalendar();
     });
 
     btnViewAll.addEventListener('click', () => {
@@ -5123,7 +5123,7 @@ function setupTeachersEventListeners() {
       btnViewWeek.classList.remove('active');
       if (weekNav) weekNav.style.display = 'none';
       if (daysBar) daysBar.style.display = 'none';
-      void loadTeacherCalendar();
+      loadTeacherCalendar();
     });
   }
 
@@ -5243,7 +5243,7 @@ function setupTeachersEventListeners() {
     btnToday.addEventListener('click', () => {
       teachersState.currentMonday = formatFormattedDate(getMonday(new Date()));
       teachersState.selectedDayDate = 'all';
-      void loadTeacherCalendar();
+      loadTeacherCalendar();
     });
   }
 }
@@ -5271,7 +5271,7 @@ async function loadRoomsBuildings() {
 
     document.getElementById('roomsDateInput').value = roomsState.selectedDate;
     updateRoomsDateDisplay();
-    void loadRoomsOccupancy();
+    loadRoomsOccupancy();
   } catch (err) {
     console.error('Error loading buildings:', err);
     showToast('Errore nel caricamento degli edifici');
@@ -5456,7 +5456,7 @@ function setRoomsDateToday() {
   roomsState.selectedDate = formatDateIso(new Date());
   document.getElementById('roomsDateInput').value = roomsState.selectedDate;
   updateRoomsDateDisplay();
-  void loadRoomsOccupancy();
+  loadRoomsOccupancy();
 }
 
 function changeRoomsDate(deltaDays) {
@@ -5465,7 +5465,7 @@ function changeRoomsDate(deltaDays) {
   roomsState.selectedDate = formatDateIso(dt);
   document.getElementById('roomsDateInput').value = roomsState.selectedDate;
   updateRoomsDateDisplay();
-  void loadRoomsOccupancy();
+  loadRoomsOccupancy();
 }
 
 function openRoomSchedule(room) {
@@ -5651,9 +5651,9 @@ function updateExamYearFilterOptions() {
   // 1. From active state.config (if user is in year K, years 1..K exist)
   if (state.config && Array.isArray(state.config.anni)) {
     state.config.anni.forEach(a => {
-      const match = String(a).match(/\b(\d+)$/);
+      const match = String(a).match(/(\d+)$/);
       if (match) {
-        const num = Number.parseInt(match[1], 10);
+        const num = parseInt(match[1], 10);
         for (let y = 1; y <= num; y++) {
           examsState.knownYears.add(String(y));
         }
@@ -5662,9 +5662,9 @@ function updateExamYearFilterOptions() {
   }
   if (state.config && Array.isArray(state.config.anniLabels)) {
     state.config.anniLabels.forEach(lbl => {
-      const match = String(lbl).match(/\b(\d+)°/);
+      const match = String(lbl).match(/(\d+)°/);
       if (match) {
-        const num = Number.parseInt(match[1], 10);
+        const num = parseInt(match[1], 10);
         for (let y = 1; y <= num; y++) {
           examsState.knownYears.add(String(y));
         }
@@ -5685,7 +5685,7 @@ function updateExamYearFilterOptions() {
 
   // 3. Fill all sequential years up to the max discovered year
   if (examsState.knownYears.size > 0) {
-    const maxYear = Math.max(...Array.from(examsState.knownYears).map(Number).filter(n => !Number.isNaN(n) && n > 0));
+    const maxYear = Math.max(...Array.from(examsState.knownYears).map(Number).filter(n => !isNaN(n) && n > 0));
     for (let y = 1; y <= maxYear; y++) {
       examsState.knownYears.add(String(y));
     }
@@ -5700,7 +5700,7 @@ function updateExamYearFilterOptions() {
 
   const sortedYears = Array.from(examsState.knownYears)
     .map(Number)
-    .filter(n => !Number.isNaN(n) && n > 0)
+    .filter(n => !isNaN(n) && n > 0)
     .sort((a, b) => a - b);
 
   const currentValue = examsState.yearFilter || select.value || '';
@@ -5722,7 +5722,7 @@ function initExamsView() {
   renderExamCourseChips();
   updateExamYearFilterOptions();
   if (!examsState.exams.length) {
-    void loadExams();
+    loadExams();
   }
 }
 
@@ -5886,7 +5886,8 @@ function getExamCourseColor(ex) {
   const key = code || ex.name || 'exam';
   let hash = 0;
   for (let i = 0; i < key.length; i++) {
-    hash = Math.trunc((hash << 5) - hash + key.charCodeAt(i));
+    hash = (hash << 5) - hash + key.charCodeAt(i);
+    hash |= 0;
   }
   const idx = Math.abs(hash) % FAVORITE_COLORS.length;
   return FAVORITE_COLORS[idx];
@@ -5961,7 +5962,7 @@ function renderExams() {
     groups[key].push(ex);
   });
 
-  container.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b)).map(dateKey => {
+  container.innerHTML = Object.keys(groups).sort().map(dateKey => {
     const list = groups[dateKey];
     const first = list[0];
     const dateHeader = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon" style="margin-right:6px; vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${first.date_long || formatDateItalianLong(first.date)} (${first.date_formatted || formatDateItalianShort(first.date)})`;
@@ -6219,7 +6220,7 @@ function confirmAddExamCourse() {
   renderExamCourseChips();
   closeAddExamCourseModal();
   showToast(`Aggiunto corso ${label}`);
-  void loadExams();
+  loadExams();
 }
 
 function removeExamCourse(code) {
@@ -6229,7 +6230,7 @@ function removeExamCourse(code) {
   saveExamCourses(examsState.extraCourses);
   renderExamCourseChips();
   showToast('Corso rimosso dal calendario esami');
-  void loadExams();
+  loadExams();
 }
 
 
@@ -6421,7 +6422,7 @@ function handleCreateProfileStep2() {
 
   setup._pendingProfile = creds;
   closeModal('profileModal');
-  void openSetup(state.config || {}, creds);
+  openSetup(state.config || {}, creds);
 }
 
 const handleCreateProfile = handleCreateProfileStep2;
@@ -6466,7 +6467,7 @@ async function handleCreateWithExistingConfig() {
     profileState.lastSync     = Date.now();
     profileState._pin         = creds.pin;
     saveProfileLocally();
-    void syncGroupCloud();
+    syncGroupCloud();
     renderProfileModal();
     showToast(`Profilo creato! Il tuo codice calendario è: ${data.share_code}`, 5000);
     setTimeout(() => {
@@ -6564,7 +6565,7 @@ async function handleLoginProfile() {
       if (data.config.favorites && data.config.favorites.length > 0) {
         setFilter('target');
       }
-      void loadCalendar(state.currentMonday);
+      loadCalendar(state.currentMonday);
     }
     if (data.exam_courses && data.exam_courses.length && !examsState.extraCourses.length) {
       examsState.extraCourses = data.exam_courses;
@@ -6580,12 +6581,12 @@ async function handleLoginProfile() {
     profileState.lastSync     = Date.now();
     profileState._pin         = pin;
     saveProfileLocally();
-    void syncGroupCloud();
+    syncGroupCloud();
     renderProfileModal();
     showToast(`Bentornato, ${data.nickname}!`);
     setTimeout(() => {
       closeModal('profileModal');
-      if (!state.config) void openSetup();
+      if (!state.config) openSetup();
     }, 1200);
   } catch (e) {
     errEl.textContent = 'Errore di connessione. Riprova.';
@@ -6674,7 +6675,7 @@ async function handleRecoverPin() {
     profileState.lastSync     = Date.now();
     profileState._pin         = pin;
     saveProfileLocally();
-    void syncGroupCloud();
+    syncGroupCloud();
     renderProfileModal();
     showToast(`PIN reimpostato con successo! Nuovo codice: ${data.recovery_code}`, 6000);
     setTimeout(() => {
@@ -7000,7 +7001,7 @@ async function confirmCreateGroup() {
     renderGroupSwitcher();
     renderFriendChips();
     updateFriendsGroupHeader();
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
     showToast(`Gruppo "${data.group.name}" creato! Codice: ${data.group.id}`, 5000);
   } catch (e) {
     if (errEl) { errEl.textContent = 'Errore di connessione.'; errEl.style.display = ''; }
@@ -7081,7 +7082,7 @@ async function confirmJoinGroup() {
     renderGroupSwitcher();
     renderFriendChips();
     updateFriendsGroupHeader();
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
     showToast(`Ti sei unito al gruppo "${data.group.name}"!`);
   } catch (e) {
     if (errEl) { errEl.textContent = 'Errore di connessione.'; errEl.style.display = ''; }
@@ -7396,9 +7397,9 @@ function confirmAddFriendByCode() {
   }
 
   if (profile.isGroup) {
-    void handleJoinGroup(profile);
+    handleJoinGroup(profile);
   } else {
-    void _addFriend({ id: profile.id, nickname: profile.nickname });
+    _addFriend({ id: profile.id, nickname: profile.nickname });
   }
 
   closeModal('addFriendModal');
@@ -7450,7 +7451,7 @@ async function handleJoinGroup(groupProfile) {
   renderFriendChips();
   updateFriendsGroupHeader();
   friendsState.events = [];
-  void loadFriendsCalendar();
+  loadFriendsCalendar();
   showToast(`Ti sei unito al gruppo "${groupProfile.group_name}"!`);
 }
 
@@ -7463,7 +7464,7 @@ function addFriendFromSearch(id, nickname) {
     showToast('Questo amico è già nel gruppo');
     return;
   }
-  void _addFriend({ id, nickname });
+  _addFriend({ id, nickname });
   closeModal('addFriendModal');
 }
 
@@ -7483,7 +7484,7 @@ async function _addFriend({ id, nickname }) {
       friendsState.events = [];
       renderFriendChips();
       showToast(`${nickname} aggiunto! Crea o accedi a un profilo per salvare il gruppo nel cloud`);
-      void loadFriendsCalendar();
+      loadFriendsCalendar();
       return;
     }
     // Create new group automatically for this friend
@@ -7555,7 +7556,7 @@ async function _addFriend({ id, nickname }) {
   }
 
   if (state.activeTab === 'friends') {
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
   }
 }
 
@@ -7599,7 +7600,7 @@ function removeFriend(id) {
   const hasFriends = friendsState.friends.length > 0;
   const hasMyself  = friendsState.showMyself && profileState.shareCode && state.config;
   if (hasFriends || hasMyself) {
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
   } else {
     renderFriendsView();
   }
@@ -7656,9 +7657,9 @@ function renderFriendChips() {
 }
 
 function hexToRgba(hex, alpha) {
-  const r = Number.parseInt(hex.slice(1,3),16);
-  const g = Number.parseInt(hex.slice(3,5),16);
-  const b = Number.parseInt(hex.slice(5,7),16);
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
@@ -7760,19 +7761,19 @@ async function loadFriendsCalendar() {
 
 function changeFriendsWeek(offset) {
   const parts = (friendsState.currentMonday || formatFormattedDate(getMonday(new Date()))).split('-');
-  const dt    = new Date(Number.parseInt(parts[2]), Number.parseInt(parts[1]) - 1, Number.parseInt(parts[0]));
+  const dt    = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
   dt.setDate(dt.getDate() + offset);
   friendsState.currentMonday = formatFormattedDate(getMonday(dt));
   friendsState.events  = [];
   friendsState.myEvents = [];
-  void loadFriendsCalendar();
+  loadFriendsCalendar();
 }
 
 function updateFriendsWeekLabel() {
   const labelEl = document.getElementById('friendsWeekLabel');
   if (!labelEl || !friendsState.currentMonday) return;
   const parts   = friendsState.currentMonday.split('-');
-  const monday  = new Date(Number.parseInt(parts[2]), Number.parseInt(parts[1]) - 1, Number.parseInt(parts[0]));
+  const monday  = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
   const friday  = new Date(monday);
   friday.setDate(monday.getDate() + 4);
   labelEl.textContent = `${formatDateItalianShort(formatDateIso(monday))} – ${formatDateItalianShort(formatDateIso(friday))}`;
@@ -7984,7 +7985,7 @@ function renderFriendsGrid(allEvents, hasMyself, hasFriends) {
 
   // 1. Build week days (Mon-Fri + optional Sat)
   const parts = (friendsState.currentMonday || formatFormattedDate(getMonday(new Date()))).split('-');
-  const mondayDate = new Date(Number.parseInt(parts[2]), Number.parseInt(parts[1]) - 1, Number.parseInt(parts[0]));
+  const mondayDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
 
   const dayNamesShort = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
   const dayNamesLong  = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
@@ -8008,7 +8009,7 @@ function renderFriendsGrid(allEvents, hasMyself, hasFriends) {
   const hasSaturday = allEvents.some(ev => {
     const p = (ev.date || '').split('-');
     if (p.length !== 3) return false;
-    const d = new Date(Number.parseInt(p[2]), Number.parseInt(p[1]) - 1, Number.parseInt(p[0]));
+    const d = new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
     return d.getDay() === 6;
   });
   if (hasSaturday) {
@@ -8318,7 +8319,7 @@ function renderFreeSlots(allEvents, hasMyself, hasFriends) {
 
   // 2. Generate all week days (Mon-Fri + optional Sat) so days with zero lectures are shown as 100% free
   const parts = (friendsState.currentMonday || formatFormattedDate(getMonday(new Date()))).split('-');
-  const mondayDate = new Date(Number.parseInt(parts[2]), Number.parseInt(parts[1]) - 1, Number.parseInt(parts[0]));
+  const mondayDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
   const weekDates = [];
 
   for (let i = 0; i < 5; i++) {
@@ -8331,7 +8332,7 @@ function renderFreeSlots(allEvents, hasMyself, hasFriends) {
   const hasSaturday = allEvents.some(ev => {
     const p = (ev.date || '').split('-');
     if (p.length !== 3) return false;
-    const d = new Date(Number.parseInt(p[2]), Number.parseInt(p[1]) - 1, Number.parseInt(p[0]));
+    const d = new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
     return d.getDay() === 6;
   });
   if (hasSaturday) {
@@ -8434,7 +8435,7 @@ function handleOnboardingGuest() {
   localStorage.setItem('unimib_guest_chosen', '1');
   closeOnboardingModal();
   showWelcome();
-  void openSetup();
+  openSetup();
 }
 
 
@@ -8475,11 +8476,11 @@ async function handleFriendShareUrl(friendCode) {
     } else if (friendsState.friends.some(f => (f.id || '').toUpperCase() === friendId.toUpperCase())) {
       showToast(`${nickname} è già nel tuo calendario amici`);
       friendsState.isLoading = false;
-      void loadFriendsCalendar(); // reload to ensure view is current
+      loadFriendsCalendar(); // reload to ensure view is current
     } else {
       // _addFriend handles saving and triggers loadFriendsCalendar (we set isLoading=false first)
       friendsState.isLoading = false;
-      void _addFriend({ id: friendId, nickname: nickname });
+      _addFriend({ id: friendId, nickname: nickname });
     }
   } catch (err) {
     console.error('Error fetching friend by link:', err);
@@ -8557,7 +8558,7 @@ async function handleSharedGroupUrl(groupStr) {
     }
 
     friendsState.isLoading = false;
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
     if (newFriends.length > 0) {
       showToast('Gruppo amici caricato nel calendario!');
     }
@@ -8628,6 +8629,6 @@ function copyGroupUrlToClipboard(url) {
 // Auto-sync friends group when tab becomes visible
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state.activeTab === 'friends' && !friendsState.isLoading) {
-    void loadFriendsCalendar();
+    loadFriendsCalendar();
   }
 });
