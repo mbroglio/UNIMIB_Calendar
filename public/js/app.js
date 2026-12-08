@@ -325,6 +325,20 @@ let setup = {
 
 // Theme management (Dark / Light / Auto)
 const THEME_KEY = 'unimib_theme';
+const systemLightQuery = (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
+  ? window.matchMedia('(prefers-color-scheme: light)')
+  : null;
+
+function resolveTheme(theme) {
+  if (theme === 'auto') return systemLightQuery && systemLightQuery.matches ? 'light' : 'dark';
+  return theme;
+}
+
+if (systemLightQuery && typeof systemLightQuery.addEventListener === 'function') {
+  systemLightQuery.addEventListener('change', () => {
+    if ((localStorage.getItem(THEME_KEY) || 'auto') === 'auto') applyTheme('auto', false);
+  });
+}
 
 function initTheme() {
   const saved = localStorage.getItem(THEME_KEY) || 'auto';
@@ -333,11 +347,10 @@ function initTheme() {
 
 function applyTheme(theme, notify = true) {
   const root = document.documentElement;
+  root.setAttribute('data-theme', resolveTheme(theme));
   if (theme === 'auto') {
-    root.removeAttribute('data-theme');
     localStorage.removeItem(THEME_KEY);
   } else {
-    root.setAttribute('data-theme', theme);
     localStorage.setItem(THEME_KEY, theme);
   }
   updateThemeButtonUI(theme);
@@ -5817,6 +5830,28 @@ function setExamFilter(filterType) {
   renderExams();
 }
 
+function normTitle(s) {
+  return (s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function titleCandidates(name) {
+  return String(name || '')
+    .split(/\s*(?:\/\/|;|,|\s[-\u2013\u2014]\s|\(|\[)\s*/)
+    .map(normTitle)
+    .filter(Boolean);
+}
+
+function sameTitle(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  return a.split(' ').sort().join(' ') === b.split(' ').sort().join(' ');
+}
+
 function isFavoriteExam(ex) {
   const favorites = [
     ...((state.config && state.config.favorites) || []),
@@ -5824,26 +5859,16 @@ function isFavoriteExam(ex) {
   ];
   if (!favorites.length) return false;
 
-  const exName = (ex.name || '').toLowerCase();
-  const exDesc = (ex.description || '').toLowerCase();
   const exCourses = ex.courses || [];
 
   return favorites.some(fav => {
     const fCode = (fav.code || '').toLowerCase().trim();
-    const fLabel = (fav.label || '').toLowerCase().trim();
+    const fLabel = normTitle(fav.label);
 
-    if (fCode) {
-      if (exCourses.some(c => (c.code || '').toLowerCase().trim() === fCode)) return true;
-      if (exName.includes(fCode) || exDesc.includes(fCode)) return true;
-      if (fCode.length >= 4 && (exDesc.includes(fCode) || exName.includes(fCode))) return true;
-    }
-    if (fLabel && (exName.includes(fLabel) || fLabel.includes(exName))) return true;
+    if (fCode && exCourses.some(c => (c.code || '').toLowerCase().trim() === fCode)) return true;
+    if (!fLabel) return false;
 
-    const stripNoise = s => s.replace(/\b(corso|di|e|ed|il|la|del|della|dei|delle|lab|laboratorio|modulo|avanzato|base|1|2|i|ii)\b/gi, '').replace(/\s+/g, ' ').trim();
-    const cleanF = stripNoise(fLabel);
-    const cleanE = stripNoise(exName);
-    if (cleanF.length >= 4 && (cleanE.includes(cleanF) || cleanF.includes(cleanE))) return true;
-    return false;
+    return titleCandidates(ex.name).some(seg => sameTitle(seg, fLabel));
   });
 }
 
@@ -5852,25 +5877,16 @@ function getExamCourseColor(ex) {
     ...((state.config && state.config.favorites) || []),
     ...((state.config && state.config.externalCourses) || [])
   ];
-  const exName = (ex.name || '').toLowerCase();
-  const exDesc = (ex.description || '').toLowerCase();
   const exCourses = ex.courses || [];
 
   for (const fav of favorites) {
     const fCode = (fav.code || '').toLowerCase().trim();
-    const fLabel = (fav.label || '').toLowerCase().trim();
+    const fLabel = normTitle(fav.label);
     let matched = false;
-    if (fCode && (exCourses.some(c => (c.code || '').toLowerCase().trim() === fCode) || exName.includes(fCode) || exDesc.includes(fCode))) {
+    if (fCode && exCourses.some(c => (c.code || '').toLowerCase().trim() === fCode)) {
       matched = true;
-    } else if (fLabel && (exName.includes(fLabel) || fLabel.includes(exName))) {
+    } else if (fLabel && titleCandidates(ex.name).some(seg => sameTitle(seg, fLabel))) {
       matched = true;
-    } else {
-      const stripNoise = s => s.replace(/\b(corso|di|e|ed|il|la|del|della|dei|delle|lab|laboratorio|modulo|avanzato|base|1|2|i|ii)\b/gi, '').replace(/\s+/g, ' ').trim();
-      const cleanF = stripNoise(fLabel);
-      const cleanE = stripNoise(exName);
-      if (cleanF.length >= 4 && (cleanE.includes(cleanF) || cleanF.includes(cleanE))) {
-        matched = true;
-      }
     }
     if (matched && fav.code && state.favoriteColors && state.favoriteColors[fav.code]) {
       return state.favoriteColors[fav.code];
@@ -5984,19 +6000,17 @@ function renderExams() {
 
       let countdownBadge = '';
       if (ex.date) {
-        const parts = ex.date.split('-');
-        if (parts.length === 3) {
-          const exDate = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          const diffDays = Math.round((exDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-          if (diffDays === 0) {
-            countdownBadge = `<span class="badge-countdown live">Oggi</span>`;
-          } else if (diffDays > 0) {
-            countdownBadge = `<span class="badge-countdown">-${diffDays} ${diffDays === 1 ? 'giorno' : 'giorni'}</span>`;
-          } else {
-            countdownBadge = `<span class="badge-countdown past">Passato</span>`;
-          }
+        const [year, month, day] = String(ex.date).trim().split("T")[0].split("-").map(Number);
+        const exDate = new Date(year, month - 1, day);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffDays = Math.round((exDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) {
+          countdownBadge = `<span class="badge-countdown live">Oggi</span>`;
+        } else if (diffDays > 0) {
+          countdownBadge = `<span class="badge-countdown">-${diffDays} ${diffDays === 1 ? 'giorno' : 'giorni'}</span>`;
+        } else {
+          countdownBadge = `<span class="badge-countdown past">Passato</span>`;
         }
       }
 

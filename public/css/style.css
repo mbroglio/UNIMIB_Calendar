@@ -1,6 +1,7 @@
 /* Modern Mobile-First CSS Theme for UNIMIB Calendar */
 
 :root {
+  color-scheme: dark;
   /* Zinc Titanium & Liquid Glass Tokens (Dark Theme Default) */
   --canvas-bg: #090D16;
   --surface-base: #111827;
@@ -91,6 +92,7 @@
 /* Light Theme Tokens: Frost & Crisp Slate */
 :root[data-theme="light"],
 [data-theme="light"] {
+  color-scheme: light;
   --canvas-bg: #F8FAFC;
   --surface-base: #FFFFFF;
   --surface-elevated: #F1F5F9;
@@ -1081,6 +1083,10 @@
   :root:not([data-theme="dark"]) .footer-github-link:hover {
     color: var(--bicocca-red) !important;
   }
+
+  :root:not([data-theme="dark"]) .toggle-group {
+    background: var(--surface-elevated);
+  }
 }
 
 /* Accessibility Focus Ring (WCAG AA) */
@@ -1328,6 +1334,10 @@ body {
   border: 1px solid var(--border-color);
 }
 
+[data-theme="light"] .toggle-group {
+  background: var(--surface-elevated); /* #F1F5F9 */
+}
+
 .toggle-btn {
   flex: 1;
   padding: 8px 12px;
@@ -1401,7 +1411,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-.week-label .badge-status {
+.week-label .badge-status, .badge-status {
   display: inline-block;
   font-size: 0.7rem;
   padding: 2px 8px;
@@ -1427,6 +1437,10 @@ body {
 @media (min-width: 520px) {
   .days-tab-bar {
     justify-content: center;
+  }
+
+  .exam-title{
+    max-width: 50%;
   }
 }
 
@@ -2944,12 +2958,16 @@ body {
 
 .exam-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
 }
 
 .exam-title {
+  flex: 1 1 10ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -2957,6 +2975,8 @@ body {
 }
 
 .exam-time-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -3740,6 +3760,7 @@ body {
 /* Exam Countdown Badge */
 .badge-countdown {
   font-size: 0.72rem;
+  white-space: nowrap;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 9999px;
