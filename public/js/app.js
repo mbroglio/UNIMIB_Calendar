@@ -325,14 +325,16 @@ let setup = {
 
 // Theme management (Dark / Light / Auto)
 const THEME_KEY = 'unimib_theme';
-const systemLightQuery = window.matchMedia('(prefers-color-scheme: light)');
+const systemLightQuery = (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
+  ? window.matchMedia('(prefers-color-scheme: light)')
+  : null;
 
 function resolveTheme(theme) {
-  if (theme === 'auto') return systemLightQuery.matches ? 'light' : 'dark';
+  if (theme === 'auto') return systemLightQuery && systemLightQuery.matches ? 'light' : 'dark';
   return theme;
 }
 
-if (typeof systemLightQuery.addEventListener === 'function') {
+if (systemLightQuery && typeof systemLightQuery.addEventListener === 'function') {
   systemLightQuery.addEventListener('change', () => {
     if ((localStorage.getItem(THEME_KEY) || 'auto') === 'auto') applyTheme('auto', false);
   });
