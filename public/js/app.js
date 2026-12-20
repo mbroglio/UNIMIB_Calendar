@@ -4345,26 +4345,24 @@ function renderTeacherAutocomplete(query = '') {
     }
   } else {
     // When query is typed: filter allTeachers
+    const tokens = q.split(/\s+/).filter(Boolean);
     teachersState.allTeachers.forEach(t => {
       const nameNorm = normalizeSearchText(t.name);
-      const matchName = nameNorm.includes(q);
-      const matchCourse = (t.courses || []).some(c =>
-        normalizeSearchText(c.name).includes(q) || normalizeSearchText(c.code).includes(q)
-      );
+      const haystack =  `${nameNorm} ${(t.courses || []).map(c =>
+        `${normalizeSearchText(c.name)} ${normalizeSearchText(c.code)}`).join(' ')}`;
+      if (!tokens.every(tok => haystack.includes(tok))) return;
 
-      if (matchName || matchCourse) {
-        let badgeType = 'prof';
-        let badgeText = 'Docente';
-        if (favCodes.has(t.code)) {
-          badgeType = 'fav';
-          badgeText = 'Preferito';
-        } else if (Array.from(studentDocenti).some(sd => sd && (nameNorm.includes(sd) || sd.includes(nameNorm)))) {
-          badgeType = 'course';
-          badgeText = 'Tuo Docente';
-        }
-        matches.push({ teacher: t, type: badgeType, badge: badgeText });
+      let badgeType = 'prof';
+      let badgeText = 'Docente';
+      if (favCodes.has(t.code)) {
+        badgeType = 'fav';
+        badgeText = 'Preferito';
+      } else if (Array.from(studentDocenti).some(sd => sd && (nameNorm.includes(sd) || sd.includes(nameNorm)))) {
+        badgeType = 'course';
+        badgeText = 'Tuo Docente';
       }
-    });
+      matches.push({ teacher: t, type: badgeType, badge: badgeText });
+      });
     matches = matches.slice(0, 20);
   }
 
